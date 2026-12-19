@@ -90,3 +90,7 @@ tbody tr.problem td {
   background: var(--error-bg);
   color: var(--error-fg);
 }
+
+.weather-table td:first-child {
+  white-space: nowrap;
+}

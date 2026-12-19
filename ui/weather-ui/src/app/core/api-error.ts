@@ -40,6 +40,15 @@ export function toApiError(error: HttpErrorResponse): ApiError {
     return new ApiError(message, error.status, problem.traceId);
   }
 
+  // 502/503/504 without a ProblemDetails body come from a proxy in front of the API
+  // (for example the Angular dev server when the backend is not running).
+  if (error.status === 502 || error.status === 503 || error.status === 504) {
+    return new ApiError(
+      `The weather API is unavailable (HTTP ${error.status}). Make sure the backend is running on http://localhost:5080.`,
+      error.status,
+    );
+  }
+
   return new ApiError(
     `The weather API returned an error (HTTP ${error.status}${error.statusText ? ' ' + error.statusText : ''}).`,
     error.status,

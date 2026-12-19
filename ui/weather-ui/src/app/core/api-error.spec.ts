@@ -19,8 +19,13 @@ describe('toApiError', () => {
     expect(error.traceId).toBe('abc');
   });
 
-  it('falls back to a generic message for other errors', () => {
+  it('explains a proxy error (backend down behind the dev server)', () => {
     const error = toApiError(new HttpErrorResponse({ status: 502, statusText: 'Bad Gateway' }));
-    expect(error.message).toBe('The weather API returned an error (HTTP 502 Bad Gateway).');
+    expect(error.message).toContain('The weather API is unavailable (HTTP 502)');
+  });
+
+  it('falls back to a generic message for other errors', () => {
+    const error = toApiError(new HttpErrorResponse({ status: 418, statusText: "I'm a teapot" }));
+    expect(error.message).toBe("The weather API returned an error (HTTP 418 I'm a teapot).");
   });
 });
