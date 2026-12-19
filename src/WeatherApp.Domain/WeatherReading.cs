@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace WeatherApp.Domain;
 
 /// <summary>
@@ -30,8 +32,10 @@ public sealed record WeatherReading(
     DateTimeOffset RetrievedAtUtc)
 {
     /// <summary>True when the provider returned no usable values at all for this date.</summary>
+    [JsonIgnore]
     public bool HasNoValues => MinTemperature is null && MaxTemperature is null && Precipitation is null;
 
     /// <summary>True when at least one value (but not all of them) is missing.</summary>
+    [JsonIgnore]
     public bool IsPartial => !HasNoValues && (MinTemperature is null || MaxTemperature is null || Precipitation is null);
 }

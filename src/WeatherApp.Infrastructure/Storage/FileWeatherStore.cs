@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -42,6 +43,8 @@ public sealed class FileWeatherStore : IWeatherStore
     internal static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true,
+        // Keep "°C" readable in the files instead of "\u00B0C". Safe: these files are never embedded in HTML.
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
     private readonly string _folder;
@@ -103,7 +106,7 @@ public sealed class FileWeatherStore : IWeatherStore
                 }
 
                 File.Move(tempPath, path, overwrite: true);
-                _logger.LogInformation("Saved weather for {Date} to {Path}", reading.Date, path);
+                _logger.LogInformation("Saved weather for {Date:yyyy-MM-dd} to {Path}", reading.Date, path);
             }
             finally
             {
