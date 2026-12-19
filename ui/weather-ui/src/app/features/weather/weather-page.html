@@ -1,0 +1,60 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Historical weather</h1>
+      @if (report(); as r) {
+        <p class="subtitle">
+          {{ r.location.name }} ({{ r.location.latitude }}, {{ r.location.longitude }}) ·
+          {{ r.summary.succeeded }} of {{ r.summary.total }} dates loaded ·
+          generated {{ r.generatedAtUtc | date: 'medium' }}
+        </p>
+      } @else {
+        <p class="subtitle">Daily min/max temperature and precipitation for every date in dates.txt.</p>
+      }
+    </div>
+    <button type="button" class="primary-button" (click)="load()" [disabled]="loading()">
+      {{ loading() ? 'Loading…' : 'Reload' }}
+    </button>
+  </header>
+
+  <!-- Loading state: shown while the request is in flight -->
+  @if (loading()) {
+    <div class="state state--loading" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      Loading weather data…
+    </div>
+  }
+
+  <!-- Error state: shown when the API call itself fails -->
+  @if (error(); as message) {
+    <div class="state state--error" role="alert">
+      <strong>Could not load weather data.</strong>
+      <span>{{ message }}</span>
+      <button type="button" class="link-button" (click)="load()">Try again</button>
+    </div>
+  }
+
+  <!-- Data -->
+  @if (report() && !error()) {
+    <app-weather-filters [filter]="filter()" (filterChange)="onFilterChange($event)" />
+
+    <div class="content" [class.with-detail]="selected()">
+      <div class="table-wrapper">
+        <app-weather-table
+          [items]="visibleItems()"
+          [sort]="sort()"
+          [selected]="selected()"
+          (sortChange)="onSort($event)"
+          (rowSelect)="onSelect($event)"
+        />
+        @if (hiddenCount() > 0) {
+          <p class="hint">{{ hiddenCount() }} row(s) hidden by filters.</p>
+        }
+      </div>
+
+      @if (selected(); as item) {
+        <app-weather-detail [item]="item" (closed)="selected.set(null)" />
+      }
+    </div>
+  }
+</section>

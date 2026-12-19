@@ -1,1 +1,67 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global design tokens and base styles. Kept minimal: the exercise values clarity over styling. */
+:root {
+  --text: #1d2430;
+  --text-muted: #5b6575;
+  --surface: #ffffff;
+  --surface-muted: #f3f5f8;
+  --surface-hover: #eef3fb;
+  --border: #dde2ea;
+  --accent: #2563eb;
+  --accent-soft: #dbe7ff;
+  --ok-bg: #dcfce7;
+  --ok-fg: #166534;
+  --warn-bg: #fef3c7;
+  --warn-fg: #92400e;
+  --error-bg: #fee2e2;
+  --error-fg: #991b1b;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--surface-muted);
+  line-height: 1.45;
+}
+
+.primary-button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.link-button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

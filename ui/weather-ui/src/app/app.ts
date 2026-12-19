@@ -1,11 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { WeatherPage } from './features/weather/weather-page';
 
+/** Application shell. There is a single screen, so no router is needed. */
 @Component({
-  imports: [],
   selector: 'app-root',
-  styleUrl: './app.css',
-  templateUrl: './app.html',
+  imports: [WeatherPage],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<app-weather-page />`,
 })
-export class App {
-  protected readonly title = signal('weather-ui');
-}
+export class App {}
