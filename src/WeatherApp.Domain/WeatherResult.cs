@@ -17,6 +17,9 @@ public sealed record WeatherResult
         Message = message;
     }
 
+    /// <summary>Note attached when a reading has some (but not all) values missing.</summary>
+    public const string PartialDataMessage = "Some values were missing in the provider response.";
+
     /// <summary>The outcome. Never <see cref="WeatherStatus.InvalidDate"/> (that is decided before a provider is called).</summary>
     public WeatherStatus Status { get; }
 

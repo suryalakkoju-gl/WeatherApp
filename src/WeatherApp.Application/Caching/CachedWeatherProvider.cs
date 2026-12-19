@@ -48,7 +48,7 @@ public sealed class CachedWeatherProvider : IWeatherProvider
         if (cached is not null && IsSameLocation(cached.Location, location))
         {
             _logger.LogDebug("Cache hit for {Date}", date);
-            return WeatherResult.FromCache(cached, cached.IsPartial ? PartialDataMessage : null);
+            return WeatherResult.FromCache(cached, cached.IsPartial ? WeatherResult.PartialDataMessage : null);
         }
 
         if (cached is not null)
@@ -71,9 +71,6 @@ public sealed class CachedWeatherProvider : IWeatherProvider
 
         return result;
     }
-
-    /// <summary>Message attached when a reading has some missing values.</summary>
-    internal const string PartialDataMessage = "Some values were missing in the provider response.";
 
     /// <summary>Message attached when a fetched reading could not be saved.</summary>
     internal const string CacheWriteFailedMessage = "The result could not be saved locally and will be fetched again next time.";
