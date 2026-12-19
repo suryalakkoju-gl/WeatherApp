@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+    API host (composition root): wires up DI, configuration, middleware and endpoints.
+    Uses only the ASP.NET Core shared framework, so it builds without any NuGet packages.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\WeatherApp.Infrastructure\WeatherApp.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The exercise input file. Copied next to the binaries so the API finds it however it is started. -->
+    <None Update="dates.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WeatherApp.UnitTests" />
+  </ItemGroup>
+</Project>

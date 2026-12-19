@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Domain layer: plain C# records and enums only.
+    No dependencies on other projects, frameworks or packages.
+  -->
+</Project>

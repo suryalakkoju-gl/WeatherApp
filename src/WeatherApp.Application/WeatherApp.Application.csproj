@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Application layer: use cases (query handler), ports (interfaces) and the caching decorator.
+    Depends only on the Domain and on Microsoft.Extensions abstractions that ship with the
+    ASP.NET Core shared framework (no NuGet packages needed).
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WeatherApp.Domain\WeatherApp.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WeatherApp.UnitTests" />
+  </ItemGroup>
+</Project>
