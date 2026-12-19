@@ -1,0 +1,12 @@
+# Requests you can run from Visual Studio / VS Code (REST Client) while the API is running.
+@baseUrl = http://localhost:5080
+
+### Weather report for every date in dates.txt
+GET {{baseUrl}}/api/v1/weather
+Accept: application/json
+
+### Same report on the unversioned route from the exercise
+GET {{baseUrl}}/api/weather
+
+### Health check
+GET {{baseUrl}}/health
