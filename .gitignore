@@ -490,3 +490,8 @@ node_modules/
 ui/weather-ui/dist/
 # Angular production build is copied into the API's wwwroot.
 src/WeatherApp.Api/wwwroot/
+
+# Test coverage and local environment files
+coverage/
+.env.*
+!.env.example

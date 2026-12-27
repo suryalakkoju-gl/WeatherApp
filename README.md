@@ -8,12 +8,13 @@ The backend reads dates from `dates.txt`, parses several date formats into ISO `
 |---|---|
 | Backend | **.NET 10 (LTS)**, ASP.NET Core Minimal APIs, C# 14 |
 | Frontend | **Angular 22**: standalone components, signals, zoneless, built-in control flow |
-| Tests | xUnit (backend, 70+ tests), Vitest (UI, 18 tests) |
+| Tests | xUnit (backend, 77 tests), Vitest (UI, 18 tests) |
 | External API | [Open-Meteo archive API](https://open-meteo.com/en/docs/historical-weather-api) (no key needed) |
+| AI usage | Built with Claude; see [AI_NOTES.md](AI_NOTES.md) |
 | NuGet packages in the app | **None.** The API uses only the .NET shared framework (test project packages only) |
 
 ![Screenshot](docs/screenshot.png)
-<sub>Screenshot taken against the offline fake API (`tools/fake-open-meteo`). The numbers in it are not real weather.</sub>
+<sub>Real data from the live Open-Meteo API.</sub>
 
 ---
 
@@ -169,7 +170,7 @@ npm test
 | Loading state | Spinner + "Loading weather data…" (`role="status"`) and a disabled Reload button |
 | Clear error message if the API call fails | Red alert with the server's ProblemDetails message, or a "backend not reachable" hint, plus **Try again** |
 | At least one interaction | Sort by any column, filter by date range / min temperature / problems, click a row for details (all three) |
-| `AI_NOTES.md` | Repository root |
+| `AI_NOTES.md` | Repository root: tools, prompts, AI mistakes and how they were corrected |
 | async/await for HTTP | Async all the way down, `CancellationToken` passed through every layer, no `.Result`/`.Wait()` |
 | No hardcoded secrets; clean config | None needed; all settings in `appsettings.json` via the Options pattern, validated at startup |
 | Visual Studio compatible solution | `WeatherApp.sln` (VS 2026); UI files visible under the `ui` solution folder |
@@ -193,9 +194,9 @@ Returns **200** with one item per non-blank line of `dates.txt`, in file order. 
     {
       "rawInput": "02/27/2021",
       "date": "2021-02-27",
-      "minTemperature": 7.0,
-      "maxTemperature": 16.3,
-      "precipitation": 0.0,
+      "minTemperature": 9.9,
+      "maxTemperature": 22.8,
+      "precipitation": 30.2,
       "temperatureUnit": "°C",
       "precipitationUnit": "mm",
       "status": "success",
@@ -387,14 +388,14 @@ ui/weather-ui/src/app/
 
 ## 8. Caching and storage
 
-- **Where:** `src/WeatherApp.Api/weather-data/` (configurable via `Storage:FolderPath`). Generated files are git-ignored.
+- **Where:** `src/WeatherApp.Api/weather-data/` (configurable via `Storage:FolderPath`). Generated files are git-ignored, so a fresh clone fetches live data on the first request.
 - **When written:** only for `success` results. `noData` and `apiError` are **not** cached, so a date that is too recent today is fetched again later, and an outage doesn't get stored as an answer.
 - **Format:** the domain `WeatherReading` as indented JSON:
   ```json
   {
     "date": "2021-02-27",
     "location": { "name": "Dallas, TX", "latitude": 32.78, "longitude": -96.8 },
-    "minTemperature": 7, "maxTemperature": 16.3, "precipitation": 0,
+    "minTemperature": 9.9, "maxTemperature": 22.8, "precipitation": 30.2,
     "temperatureUnit": "°C", "precipitationUnit": "mm",
     "source": "open-meteo", "retrievedAtUtc": "2026-12-19T05:05:59.98+00:00"
   }

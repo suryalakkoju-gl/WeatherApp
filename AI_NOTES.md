@@ -1,49 +1,55 @@
 # AI_NOTES
 
-> **Draft for Surya to review before submitting.** It records how AI was used to build this solution, with real examples from the session. Edit it so it matches your own experience, in your own words, especially sections 3 and 4. The reviewers say they are "evaluating how you work with AI".
+How this exercise was built with AI.
 
 ## 1. AI tools used
 
-- **Claude** (Anthropic): architecture discussion, scaffolding, most of the first-draft code, tests, docs, and an end-to-end test run.
-- *(Add GitHub Copilot / ChatGPT here if you use them for later changes.)*
+- **Claude** (Anthropic), first for the design discussion and then through **Claude Code** in VS Code.
 
-I worked in a loop: **decide the design myself → ask the AI for a focused piece → build and test it → review the diff → correct it.** Nothing was accepted without building it and running it against a fake and a real upstream.
+Claude wrote nearly all of the code, tests and documentation. I set the requirements, proposed and questioned designs, chose the approach, and asked for changes after seeing the result.
+
+The work went in this order:
+
+1. **Requirements and design, with no code.** Claude read the exercise and listed possible approaches. I proposed my own design, and we compared the two.
+2. **Implementation in layers:** domain, application, infrastructure, API, UI, tests, docs. The commit history follows this order.
+3. **Running it.** First against a fake Open-Meteo server (`tools/fake-open-meteo`), then against the live API.
+4. **Requirements audit.** Claude checked the finished code against the exercise document, line by line.
+5. **Corrections and cleanup** based on that audit and on how the app looked in the browser.
 
 ## 2. Prompts that helped the most
 
 1. **Requirements first, no code yet**
    > "Read the requirements in the file, each and every detail, and match the tech expectations given in the document. Give me the approach — which design pattern would be better in .NET and latest Angular. It should be extendable in future with respect to different devices. Give me all the suggestible approaches first; we'll decide on the implementation once the approach is finalized."
 
-   This produced a checklist of the hidden requirements, including several that are easy to miss: April 31, a cache existence check, and "error per date" rather than dropping rows. It also flagged that **.NET 8 reached end of support on 10 Nov 2026**, which is why the solution targets .NET 10.
+   This brought out details that are easy to miss: April 31, checking for a stored file before calling the API, and reporting an error per date instead of dropping the row. It also pointed out that .NET 8 support ended on 10 November 2026, which is why the solution targets .NET 10.
 
-2. **Challenging my own design**
+2. **Comparing my own design**
    > "Let me suggest an approach: repository with unit of work, CQRS on top of it, GraphQL as the single endpoint with subscriptions… tell me if this is good or not compared to your approach."
 
-   The answer was a useful pushback. Unit of Work has nothing to group with one JSON file per date. CQRS inside one process doesn't scale reads and writes separately. GraphQL departs from the `GET /api/weather` the exercise asks for. I kept the ideas as *extension points* (see the README, section 10) instead of building them.
+   Claude disagreed, with reasons. Unit of Work has nothing to group when each date is one JSON file, CQRS adds little with a single query, and the exercise suggests `GET /api/weather` rather than GraphQL. We kept those ideas as extension points (README, section 10).
 
-3. **A complete pattern table**
-   > "Give me a table: design patterns, UI, backend, microservices, content negotiation, coding strategy — everything good to use in this project, with what to use vs. only mention."
+3. **Checking the result against the exercise**
+   > "go through this document and let me know that we have completed all the requirements given in the exercise and are we ready to push this code to git"
 
-   This became the "patterns used / deliberately left out" section of the README.
+   The answer was "not yet". The code met the requirements, but this file was still a draft with placeholders. The audit also ran both test suites and built the project from a fresh clone.
 
-## 3. Where the AI was wrong or not ideal, and how I caught it
+## 3. Where the AI was wrong or not ideal
 
-| What happened | How it was detected | Fix |
+**Main example: table alignment.** Claude right-aligned the temperature and precipitation values but left their headers on the left, so the numbers did not sit under their headings. All the tests passed, because none of them check layout. I noticed it in the browser and asked whether the exercise required right alignment. It did not, so I had the values left-aligned. The fix was removing one CSS line in `weather-table.css`.
+
+Other problems found along the way:
+
+| Problem in the AI's work | How it was found | Fix |
 |---|---|---|
-| The first `Directory.Build.props` used `AnalysisLevel=latest-recommended` with `TreatWarningsAsErrors`. The build **failed** on analyzer rules (CA1716: parameter named `date` clashes with a VB keyword; CA1873). Worse, a newer SDK on a reviewer's machine could add new rules and break the build. | `dotnet build` failed | Pinned `AnalysisLevel` to `10.0-recommended`, kept compiler warnings as errors, and made analyzer findings plain warnings (`CodeAnalysisTreatWarningsAsErrors=false`). Suppressed only rules that don't apply. |
-| The JSON cache files included computed properties (`hasNoValues`, `isPartial`) and wrote `°C` as `\u00B0C`. | Opened a generated `weather-data/*.json` file during the end-to-end run | `[JsonIgnore]` on computed properties; relaxed JSON escaping for the files. |
-| The Angular table imported `DecimalPipe` it never used in its template. | Angular compiler warning NG8113 | Removed the import. |
-| When the backend was down, the UI said "The weather API returned an error (HTTP 502 Bad Gateway)". That's technically true but not helpful: the 502 comes from the Angular dev proxy. | Manual browser test with the API stopped | 502/503/504 without a ProblemDetails body now say "The weather API is unavailable… make sure the backend is running on http://localhost:5080". A unit test was added. |
-| The browser test script appeared to show **sorting broken** (ascending instead of descending). | Compared it with the component unit test, which passed | Not an app bug: the script read the DOM before the zoneless re-render. Replaced the immediate read with a waiting assertion. A good reminder to verify an AI's "failure" as carefully as its "success". |
+| The first build settings treated every analyzer suggestion as an error, so the build failed. A newer SDK could also have broken it on another machine. | `dotnet build` failed | Pinned the analyzer rules to .NET 10. Compiler warnings still fail the build; analyzer findings are only warnings. |
+| The stored JSON files contained internal computed properties and wrote `°C` as `\u00B0C`. | Opening a generated file in `weather-data/` | Excluded the computed properties and relaxed the JSON escaping. |
+| With the backend stopped, the UI showed "HTTP 502 Bad Gateway", which does not tell the user what to do. | Testing in the browser with the API stopped | The message now says the API is unavailable and to check that the backend is running. A unit test covers it. |
 
-*(Add your own example here if you hit one while reviewing or changing the code.)*
+## 4. What I decided myself rather than leaving to AI
 
-## 4. What I chose to write or decide myself, and why
+I did not hand-write a separate part of the code. My part was direction and decisions:
 
-*(Personalize this section. Suggested points, keep only the ones that are true for you:)*
-
-- **The architecture and its boundaries.** I chose Hexagonal-lite over the GraphQL/CQRS design I first proposed. This is the part I need to defend in the interview, so it had to be my decision, not a default.
-- **The date-parsing rules.** These are the core correctness requirement (April 31, culture independence, US-style `MM/dd/yyyy`). I checked each format and wrote the edge-case list (Feb 29 2021 vs 2024, bullets, blank lines, duplicates).
-- **The error-handling policy:** what counts as `noData` vs `apiError`, why only successes are cached, and why per-date problems return 200 while a missing `dates.txt` returns 500. These are product decisions, not code.
-- **Reviewing the retry/timeout logic line by line.** AI-generated resilience code often retries things it shouldn't (4xx) or swallows the caller's cancellation. Tests cover both cases.
-- **Running it.** Build, unit tests, a fake Open-Meteo (including a flaky mode for retries), and a real browser test of loading, error, sort, filter and details states.
+- **Agreeing the design before any code.** I asked for the options first and put my own design up against Claude's, so the architecture was a choice and not a default.
+- **Extensibility.** I asked for a design that could support other devices later. That is why data sources sit behind `IWeatherProvider`.
+- **How the UI looks.** Claude can run tests, but whether a table reads well needs a person looking at it. The alignment change came from that.
+- **When it is ready to submit.** I asked for a check against the original document before publishing, rather than relying on passing tests.
